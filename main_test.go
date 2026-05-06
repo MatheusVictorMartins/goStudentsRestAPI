@@ -1,12 +1,14 @@
 package main
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/MatheusVictorMartins/goStudentsRestAPI/controllers"
 	"github.com/gin-gonic/gin"
+	"github.com/stretchr/testify/assert"
 )
 
 func SetupRotasTeste() *gin.Engine {
@@ -24,8 +26,8 @@ func TestVerificaStatusCodeDaSaudacao(t *testing.T) {
 	req, _ := http.NewRequest("GET", "/matheus", nil)
 	resposta := httptest.NewRecorder()
 	r.ServeHTTP(resposta, req)
-
-	if resposta.Code != http.StatusOK {
-		t.Fatalf("Status ERROR: Valor recebido foi %d e o esperado era %d", resposta.Code, http.StatusOK)
-	}
+	assert.Equal(t, http.StatusOK, resposta.Code, "Os códigos comparados deveriam ser iguais")
+	mockResposta := `{"API diz:":"E ai matheus, tudo beleza?"}`
+	respostaBody, _ := io.ReadAll(resposta.Body)
+	assert.Equal(t, mockResposta, string(respostaBody))
 }
