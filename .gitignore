@@ -34,3 +34,4 @@ go.work.sum
 # Docker things
 /postgres-data
 /postgres-data-ginGoAPI
+/postgres-data-goStudentsRestAPI
