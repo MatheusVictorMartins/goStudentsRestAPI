@@ -6,7 +6,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/MatheusVictorMartins/goStudentsRestAPI/config"
 	"github.com/MatheusVictorMartins/goStudentsRestAPI/controllers"
+	"github.com/MatheusVictorMartins/goStudentsRestAPI/database"
+	"github.com/MatheusVictorMartins/goStudentsRestAPI/models"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 )
@@ -30,4 +33,30 @@ func TestVerificaStatusCodeDaSaudacao(t *testing.T) {
 	mockResposta := `{"API diz:":"E ai matheus, tudo beleza?"}`
 	respostaBody, _ := io.ReadAll(resposta.Body)
 	assert.Equal(t, mockResposta, string(respostaBody))
+}
+
+var ID int
+
+func CriaAlunoMock() {
+	aluno := models.Aluno{Nome: "Aluno teste", RG: "123456789", CPF: "01234567890"}
+	database.DB.Create(&aluno)
+	ID = int(aluno.ID)
+}
+
+func DeletaAlunoMock() {
+	var aluno models.Aluno
+	database.DB.Delete(&aluno, ID)
+}
+
+func TestVerificaExibeAlunosHandler(t *testing.T) {
+	config.LoadEnv()
+	database.ConectaComBancoDeDados()
+	CriaAlunoMock()
+	defer DeletaAlunoMock()
+	r := SetupRotasTeste()
+	r.GET("/alunos", controllers.ExibeTodosAlunos)
+	req, _ := http.NewRequest("GET", "/alunos", nil)
+	resposta := httptest.NewRecorder()
+	r.ServeHTTP(resposta, req)
+	assert.Equal(t, http.StatusOK, resposta.Code)
 }
